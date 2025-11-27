@@ -1,0 +1,50 @@
+pipeline {
+    agent any
+
+    environment {
+        COMPOSE_PROJECT_NAME = "iris_project"
+    }
+
+    stages {
+
+        stage('Build Docker Image') {
+            steps {
+                echo "Building Docker image with model training..."
+                sh 'docker compose build --no-cache'
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                echo "Running Docker container..."
+                // Stop any existing container first
+                sh 'docker compose down --remove-orphans'
+                sh 'docker compose up -d'
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                echo "Checking if iris_api_container is running..."
+                sh 'docker ps | grep iris_api_container'
+            }
+        }
+
+        stage('Test API') {
+            steps {
+                echo "Testing the API health endpoint..."
+                sh 'curl -s http://192.168.101.135:8000/health'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline completed successfully!"
+        }
+        failure {
+            echo "Pipeline failed. Check logs for errors."
+        }
+    }
+}
+

@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+WORKDIR /mlflow
+
+# Fix Debian GPG issues
+RUN echo 'Acquire::AllowInsecureRepositories "true";' > /etc/apt/apt.conf.d/99insecure \
+ && echo 'Acquire::AllowDowngradeToInsecureRepositories "true";' >> /etc/apt/apt.conf.d/99insecure \
+ && echo 'Acquire::https::Verify-Peer "false";' >> /etc/apt/apt.conf.d/99insecure \
+ && echo 'Acquire::https::Verify-Host "false";' >> /etc/apt/apt.conf.d/99insecure
+
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
+
+RUN mkdir -p /mlflow/mlruns /mlflow/db
+
+EXPOSE 5000
+
+CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/db/mlflow.db", "--default-artifact-root", "/mlflow/mlruns", "--allowed-hosts", "*"]
+

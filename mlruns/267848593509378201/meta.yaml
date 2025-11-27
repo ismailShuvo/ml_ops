@@ -1,0 +1,6 @@
+artifact_location: file:///opt/mlops/ml_ops/mlruns/267848593509378201
+creation_time: 1763884462080
+experiment_id: '267848593509378201'
+last_update_time: 1763884462080
+lifecycle_stage: active
+name: iris-exp

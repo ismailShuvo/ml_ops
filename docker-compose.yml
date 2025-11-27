@@ -1,0 +1,105 @@
+version: "3.9"
+
+networks:
+  iris_net:
+    driver: bridge
+
+services:
+
+  # ---------------- MLflow Server ----------------
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    container_name: mlflow_server
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+      - ./db:/mlflow/db
+    networks:
+      - iris_net
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/db/mlflow.db --default-artifact-root /mlflow/mlruns --allowed-hosts "*"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 5s
+      retries: 20
+      start_period: 5s
+
+  # ---------------- MLflow Exporter ----------------
+  mlflow_exporter:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow_exporter
+    container_name: mlflow_exporter
+    ports:
+      - "8001:8001"
+    networks:
+      - iris_net
+    depends_on:
+      - mlflow
+
+  # ---------------- FastAPI / Iris API ----------------
+  iris-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: iris_api_container
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./mlruns:/app/mlruns
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    networks:
+      - iris_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 5s
+      retries: 20
+      start_period: 5s
+
+  # ---------------- Trainer ----------------
+  trainer:
+    build:
+      context: .
+      dockerfile: Dockerfile.trainer
+    container_name: trainer
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    networks:
+      - iris_net
+
+  # ---------------- Prometheus ----------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      iris-api:
+        condition: service_healthy
+    networks:
+      - iris_net
+
+  # ---------------- Grafana ----------------
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      prometheus:
+        condition: service_started
+    networks:
+      - iris_net
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+

@@ -1,0 +1,14 @@
+artifact_uri: file:///opt/mlops/ml_ops/mlruns/267848593509378201/978482e1d43d432dba58bcf46346ef0b/artifacts
+end_time: 1763884465628
+entry_point_name: ''
+experiment_id: '267848593509378201'
+lifecycle_stage: active
+run_id: 978482e1d43d432dba58bcf46346ef0b
+run_name: colorful-bear-477
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1763884462329
+status: 3
+tags: []
+user_id: ismail

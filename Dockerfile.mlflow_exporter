@@ -1,0 +1,13 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Copy your Python exporter script
+COPY start_exporter.sh /app/start_exporter.py
+
+# Install any dependencies if needed
+RUN pip install prometheus_client mlflow requests
+
+# Run the Python script
+CMD ["python", "/app/start_exporter.py"]
+
