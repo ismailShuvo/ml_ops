@@ -1,0 +1,14 @@
+artifact_uri: file:///opt/mlops/ml_ops/mlruns/267848593509378201/495259c8acd74cd48d4ed3578551bd3c/artifacts
+end_time: 1763885145075
+entry_point_name: ''
+experiment_id: '267848593509378201'
+lifecycle_stage: active
+run_id: 495259c8acd74cd48d4ed3578551bd3c
+run_name: clumsy-gnat-904
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1763885141753
+status: 3
+tags: []
+user_id: ismail

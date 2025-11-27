@@ -1,0 +1,24 @@
+FROM python:3.11-slim
+
+WORKDIR /mlflow
+
+# Install curl and dependencies
+RUN apt-get update && \
+    apt-get install -y curl && \
+    rm -rf /var/lib/apt/lists/*
+
+#RUN pip install mlflow-export-prometheus
+
+
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
+
+# Create folders
+RUN mkdir -p /mlflow/mlruns /mlflow/db
+
+# Expose port
+EXPOSE 5000
+
+# Use absolute paths for backend and artifact root
+CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/db/mlflow.db", "--default-artifact-root", "/mlflow/mlruns", "--allowed-hosts", "*"]
+
